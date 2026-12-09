@@ -1,5 +1,5 @@
 #!/system/bin/sh
-ui_print "- Installing Yunluo HyperOS 4 11-bit Backlight Fix (v1.0.2)..."
+ui_print "- Installing Yunluo HyperOS 4 11-bit Backlight Fix (v1.0.3)..."
 ui_print "  * RRO: CcmMiuiFrameworkResOverlay.apk (config_backlightBit=11)"
 ui_print "  * RRO: YunluoDisplayConfigOverlay.apk (max=2047, aligned floats)"
 ui_print "  * Config: /product/etc/displayconfig/display_id_4627039422300187648.xml"

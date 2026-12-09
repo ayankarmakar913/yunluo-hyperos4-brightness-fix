@@ -113,6 +113,12 @@ Post-reboot runtime values verified on device (with `v1.0.1`; `v1.0.2` lowers mi
 
    Expected outputs: `11` and `2047` for the two overlay lookups, with hardware `brightness` tracking the slider monotonically up to `2047`.
 
+### In-Manager Updates (`updateJson`)
+
+Starting with `v1.0.3`, `module.prop` includes `updateJson` pointing to [`update.json`](https://raw.githubusercontent.com/ayankarmakar913/yunluo-hyperos4-brightness-fix/main/update.json), so **KernelSU**, **Magisk**, and **APatch** check GitHub automatically and show an **Update** button directly inside the Modules tab whenever a new release is published.
+
+*(If you are still on `v1.0.1` or `v1.0.2`, flash `v1.0.3` once manually — all future updates will appear automatically in your root manager.)*
+
 ---
 
 ## Building from Source
@@ -149,14 +155,25 @@ KEYSTORE_PASS=your-password \
 
 Output artifacts are written to `dist/yunluo_brightness_fix-<version>.zip` and `dist/SHA256SUMS.txt` (an ephemeral local keystore is generated inside `build/` if `KEYSTORE_PATH` is not provided).
 
+### Publishing Updates (For Maintainers)
+
+1. Bump `version` and `versionCode` in `module/module.prop` and run `./build.sh`.
+2. Commit & push your changes to `main`, then create a new GitHub Release uploading `dist/yunluo_brightness_fix-<version>.zip`.
+3. [`.github/workflows/update-json.yml`](.github/workflows/update-json.yml) runs automatically on release publish and updates `update.json` (and `CHANGELOG.md`) on `main` so users see the update directly in their root manager.
+
 ---
 
 ## Repository Structure
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── update-json.yml
 ├── build.sh
+├── CHANGELOG.md
 ├── LICENSE
+├── update.json
 ├── module/
 │   ├── customize.sh
 │   ├── module.prop

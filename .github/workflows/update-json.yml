@@ -1,0 +1,117 @@
+name: Sync update.json on Release
+
+on:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to sync (leave empty for latest release)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-update-json
+  cancel-in-progress: false
+
+jobs:
+  sync-update-json:
+    if: ${{ github.event_name != 'release' || !github.event.release.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Update update.json and CHANGELOG.md from release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          INPUT_TAG: ${{ github.event.inputs.tag || github.event.release.tag_name || '' }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "$INPUT_TAG" ]; then
+            gh release view "$INPUT_TAG" --repo "$REPO" --json tagName,body,assets,isDraft > /tmp/release.json
+          else
+            gh release view --repo "$REPO" --json tagName,body,assets,isDraft > /tmp/release.json
+          fi
+
+          IS_DRAFT=$(jq -r '.isDraft' /tmp/release.json)
+          if [ "$IS_DRAFT" = "true" ]; then
+            echo "Release is a draft; skipping update.json sync."
+            exit 0
+          fi
+
+          TAG=$(jq -r '.tagName' /tmp/release.json)
+          ZIP_NAME=$(jq -r '.assets[] | select(.name | endswith(".zip")) | .name' /tmp/release.json | head -n1)
+          ZIP_URL=$(jq -r '.assets[] | select(.name | endswith(".zip")) | .url' /tmp/release.json | head -n1)
+
+          if [ -z "$ZIP_URL" ] || [ "$ZIP_URL" = "null" ]; then
+            echo "No .zip asset found on release $TAG; cannot update update.json." >&2
+            exit 1
+          fi
+
+          rm -f /tmp/*.zip
+          gh release download "$TAG" --repo "$REPO" --pattern "$ZIP_NAME" --dir /tmp
+          unzip -p "/tmp/$ZIP_NAME" module.prop > /tmp/release_module.prop
+
+          VERSION=$(grep -m1 '^version=' /tmp/release_module.prop | cut -d= -f2- | tr -d '\r')
+          VERSION_CODE=$(grep -m1 '^versionCode=' /tmp/release_module.prop | cut -d= -f2- | tr -d '\r')
+          CHANGELOG_URL="https://raw.githubusercontent.com/${REPO}/${BRANCH}/CHANGELOG.md"
+
+          if [ -z "$VERSION" ] || ! [[ "$VERSION_CODE" =~ ^[0-9]+$ ]]; then
+            echo "Invalid version ($VERSION) or versionCode ($VERSION_CODE) in module.prop." >&2
+            exit 1
+          fi
+
+          python3 - <<'PY' "$VERSION" "$VERSION_CODE" "$ZIP_URL" "$CHANGELOG_URL"
+          import json
+          import pathlib
+          import re
+          import sys
+
+          version, version_code, zip_url, changelog_url = sys.argv[1:5]
+          release = json.loads(pathlib.Path("/tmp/release.json").read_text(encoding="utf-8"))
+
+          update_data = {
+              "version": version,
+              "versionCode": int(version_code),
+              "zipUrl": zip_url,
+              "changelog": changelog_url,
+          }
+          pathlib.Path("update.json").write_text(
+              json.dumps(update_data, indent=2) + "\n", encoding="utf-8"
+          )
+
+          changelog_path = pathlib.Path("CHANGELOG.md")
+          existing = changelog_path.read_text(encoding="utf-8") if changelog_path.exists() else "# Changelog\n\n"
+          if not re.search(rf"^##\s+{re.escape(version)}\b", existing, flags=re.MULTILINE):
+              body = (release.get("body") or "").strip()
+              section = f"## {version}\n\n{body}\n\n" if body else f"## {version}\n\n- Release {version}\n\n"
+              if existing.startswith("# Changelog"):
+                  header_end = existing.find("\n") + 1
+                  rest = existing[header_end:].lstrip("\n")
+                  updated = f"# Changelog\n\n{section}{rest}"
+              else:
+                  updated = f"# Changelog\n\n{section}{existing}"
+              changelog_path.write_text(updated, encoding="utf-8")
+          PY
+
+      - name: Commit and push updated manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo "update.json and CHANGELOG.md are already up to date."
+            exit 0
+          fi
+          VERSION=$(jq -r '.version' update.json)
+          git commit -m "chore: update update.json for ${VERSION}"
+          git push origin "HEAD:${{ github.event.repository.default_branch }}"

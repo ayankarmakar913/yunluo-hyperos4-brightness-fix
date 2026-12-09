@@ -1,6 +1,7 @@
 id=yunluo_brightness_fix
 name=Yunluo HyperOS 4 Brightness Fix
-version=v1.0.2
-versionCode=3
+version=v1.0.3
+versionCode=4
 author=ayankarmakar913
 description=Fixes 8-bit/11-bit sawtooth backlight oscillation and 4095/2047 wraparound on Redmi Pad (yunluo) running yili HyperOS 4 port via Zygote-loaded CcmMiuiFrameworkResOverlay (config_backlightBit=11), static AOSP RRO (max=2047), and linear 600-nit displayconfig.
+updateJson=https://raw.githubusercontent.com/ayankarmakar913/yunluo-hyperos4-brightness-fix/main/update.json
