@@ -1,0 +1,8 @@
+build/
+dist/
+*.apk
+*.zip
+*.keystore
+*.jks
+*.idmap
+.DS_Store

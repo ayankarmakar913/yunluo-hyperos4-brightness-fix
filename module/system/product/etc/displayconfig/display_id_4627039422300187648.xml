@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<!-- MIUI ADD: Adapt_MIUIAdaptFrame-->
+<displayConfiguration>
+    <!-- Global Brightness-Nit mapping (Yunluo 11-bit linear scale: max 2047 = 600 nits) -->
+    <screenBrightnessMap>
+        <point>
+            <value>0.00342131</value>
+            <nits>2.0</nits>
+        </point>
+        <point>
+            <value>1.0</value>
+            <nits>600.0</nits>
+        </point>
+    </screenBrightnessMap>
+    <ambientLightHorizonLong>1500</ambientLightHorizonLong>
+    <ambientLightHorizonShort>1000</ambientLightHorizonShort>
+</displayConfiguration>
+<!-- END Adapt_MIUIAdaptFrame-->
