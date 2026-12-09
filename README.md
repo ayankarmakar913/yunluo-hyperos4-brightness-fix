@@ -1,6 +1,13 @@
 # Yunluo HyperOS 4 Brightness Fix (`yunluo_brightness_fix`)
 
-A systemless **KernelSU / Magisk** module fixing 8-bit/11-bit backlight sawtooth oscillation and `4095`/`2047` range wraparound on the **Xiaomi Redmi Pad (`yunluo`)** running the **`yili` HyperOS 4 (Android 17)** port — without modifying framework JARs or recompiling the kernel/ROM.
+A systemless **KernelSU / Magisk / APatch** module fixing 8-bit/11-bit backlight sawtooth oscillation and `4095`/`2047` range wraparound on the **Xiaomi Redmi Pad (`yunluo`)** running the **`yili` HyperOS 4 (Android 17)** port — without modifying framework JARs or recompiling the kernel/ROM.
+
+> [!IMPORTANT]
+> **Mount Metamodule Required on KernelSU & Newer APatch (No Zygisk / LSPosed Needed)**
+> - **KernelSU:** You **must** have a mount **metamodule** installed (such as **Hybrid Mount**, `meta-overlayfs`, or `meta-magic_mount`) alongside this module, or KernelSU will not mount `/product` and the fix will not take effect.
+> - **APatch:** Newer metamodule-based APatch versions also require a mount **metamodule** (`meta-overlayfs` / Hybrid Mount); older APatch builds with built-in mounting only need this module.
+> - **Magisk:** Flash **only this module** (no metamodule or Zygisk needed — Magisk Magic Mount handles `/product`).
+> - **ROM Target:** Built for **Android 17 (`SDK 37`)** HyperOS ports with `max_brightness = 2047` and `display_id_4627039422300187648.xml`.
 
 ---
 
@@ -78,6 +85,7 @@ Post-reboot runtime values verified on device (with `v1.0.1`; `v1.0.2` lowers mi
 - **KernelSU** (verified) or **APatch**: uses the standard `system/product/...` module structure; requires a mount **metamodule** (such as **Hybrid Mount** or `meta-overlayfs`) active so `system/product/...` mounts onto `/product`.
 - **Magisk**: structurally compatible via Magisk's built-in **Magic Mount** (no metamodule needed).
 - **Verify before flashing on other ROMs/builds:**
+  - Android version must be **Android 17 (`SDK 37`)** (both overlays use `minSdkVersion="37"`).
   - `/sys/class/leds/lcd-backlight/max_brightness` must be `2047`.
   - `/product/etc/displayconfig/` should use `display_id_4627039422300187648.xml`.
   - Ensure your ROM does not ship a non-empty `/product/overlay/CcmMiuiFrameworkResOverlay.apk` that provides critical unrelated resources, as this module replaces that path.
@@ -86,8 +94,11 @@ Post-reboot runtime values verified on device (with `v1.0.1`; `v1.0.2` lowers mi
 
 ## Installation
 
+> [!IMPORTANT]
+> If you use **KernelSU** (or newer **APatch**), make sure a mount **metamodule** (e.g., **Hybrid Mount**, `meta-overlayfs`, or `meta-magic_mount`) is installed and enabled **first** — otherwise `/product` will not be mounted. **Magisk** users do not need a metamodule, and **nobody** needs Zygisk or LSPosed.
+
 1. Download the latest `yunluo_brightness_fix-v*.zip` from the [Releases](https://github.com/ayankarmakar913/yunluo-hyperos4-brightness-fix/releases) page.
-2. Open **KernelSU Manager** (or Magisk) → **Modules** → **Install** and select the downloaded zip.
+2. Open **KernelSU Manager** / **APatch** / **Magisk** → **Modules** → **Install** and select the downloaded zip.
 3. Verify the installation completed without errors, then **reboot** your tablet.
 4. *(Optional)* Verify active overlays and hardware sync over ADB/root shell:
 
