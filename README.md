@@ -49,7 +49,7 @@ The module overlays three files under `/product` at boot via KernelSU/Magisk:
 | Installed Path | Target / Scope | Changes Applied |
 | :--- | :--- | :--- |
 | `/product/overlay/CcmMiuiFrameworkResOverlay.apk` | `com.miui.rom` (`isStatic="true"`, priority `150`) | Sets `integer/config_backlightBit = 11` |
-| `/product/overlay/YunluoDisplayConfigOverlay.apk` | `android` (`isStatic="true"`, priority `1100`) | Aligns `config_screenBrightness*_{Minimum,Default,Maximum,Dim}_hyper` (`28`, `307`, `2047`, `28`) and matching `*Float` values (`0.013196481`, `0.14956012`, `1.0`, `0.013196481`) |
+| `/product/overlay/YunluoDisplayConfigOverlay.apk` | `android` (`isStatic="true"`, priority `1100`) | Aligns `config_screenBrightness*_{Minimum,Default,Maximum,Dim}_hyper` (`10`, `307`, `2047`, `10`) and matching `*Float` values (`0.004398827`, `0.14956012`, `1.0`, `0.004398827`, i.e., `~2.59`–`600.0 nits`) |
 | `/product/etc/displayconfig/display_id_4627039422300187648.xml` | DisplayManager display config | Replaces the `700`-nit HBM curve with a linear 11-bit spline (`0.00342131 -> 2.0 nits`, `1.0 -> 600.0 nits`) and omits `<highBrightnessMode>` to prevent bootloops |
 
 ---
@@ -64,18 +64,19 @@ The module overlays three files under `/product` at boot via KernelSU/Magisk:
 | **Vendor** | `Redmi/yunluo/yunluo:12/SP1A.210812.016/V816.0.8.0.ULYCNXM:user/release-keys` |
 | **Root & Mounting** | KernelSU (`ksud`) + Hybrid Mount (`v6.2.6`) |
 
-Post-reboot runtime values verified on device:
+Post-reboot runtime values verified on device (with `v1.0.1`; `v1.0.2` lowers minimum/dim from `28` / `~7.87 nits` to `10` / `~2.59 nits` and is `idmap2`-verified):
 
 - `cmd overlay lookup android android.miui:integer/config_backlightBit` → `11`
 - `cmd overlay lookup android android:integer/config_screenBrightnessSettingMaximum_hyper` → `2047` (`1.0` float / `600.0` nits)
-- `cmd overlay lookup android android:integer/config_screenBrightnessSettingMinimum_hyper` → `28` (`0.013196481` float / `~1.37%` hardware minimum floor to avoid an unreadable black screen)
+- `v1.0.2` minimum target: `10` (`0.004398827` float / `~2.59 nits` / `0.49%` of hardware range, matching standard ~2–3 nit dark-room tablet floors without blacking out at `1`)
 - Live synchronization check (`dumpsys display` + sysfs): `screen_brightness = 44`, `mLatestFloatBrightness = 0.16913024`, `/sys/class/leds/lcd-backlight/brightness = 347` (1:1 match with zero sawtooth stepping)
 
 ---
 
 ## Requirements & Compatibility Notes
 
-- **KernelSU** with a metamodule supporting `system/product/...` mounts (e.g., **Hybrid Mount** or an equivalent OverlayFS/Magic Mount provider), or **Magisk**.
+- **KernelSU** (verified) or **APatch**: uses the standard `system/product/...` module structure; requires a mount **metamodule** (such as **Hybrid Mount** or `meta-overlayfs`) active so `system/product/...` mounts onto `/product`.
+- **Magisk**: structurally compatible via Magisk's built-in **Magic Mount** (no metamodule needed).
 - **Verify before flashing on other ROMs/builds:**
   - `/sys/class/leds/lcd-backlight/max_brightness` must be `2047`.
   - `/product/etc/displayconfig/` should use `display_id_4627039422300187648.xml`.

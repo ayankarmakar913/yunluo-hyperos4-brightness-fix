@@ -2,10 +2,10 @@
 <resources>
     <integer name="config_screenBrightnessSettingMaximum_hyper">2047</integer>
     <integer name="config_screenBrightnessSettingDefault_hyper">307</integer>
-    <integer name="config_screenBrightnessSettingMinimum_hyper">28</integer>
-    <integer name="config_screenBrightnessDim_hyper">28</integer>
+    <integer name="config_screenBrightnessSettingMinimum_hyper">10</integer>
+    <integer name="config_screenBrightnessDim_hyper">10</integer>
     <item name="config_screenBrightnessSettingMaximumFloat" type="dimen" format="float">1.0</item>
-    <item name="config_screenBrightnessSettingMinimumFloat" type="dimen" format="float">0.013196481</item>
+    <item name="config_screenBrightnessSettingMinimumFloat" type="dimen" format="float">0.004398827</item>
     <item name="config_screenBrightnessSettingDefaultFloat" type="dimen" format="float">0.14956012</item>
-    <item name="config_screenBrightnessDimFloat" type="dimen" format="float">0.013196481</item>
+    <item name="config_screenBrightnessDimFloat" type="dimen" format="float">0.004398827</item>
 </resources>
