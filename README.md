@@ -4,8 +4,8 @@ A systemless **KernelSU / Magisk / APatch** module fixing 8-bit/11-bit backlight
 
 > [!IMPORTANT]
 > **Mount Metamodule Required on KernelSU & Newer APatch (No Zygisk / LSPosed Needed)**
-> - **KernelSU:** You **must** have a mount **metamodule** installed (such as **Hybrid Mount**, `meta-overlayfs`, or `meta-magic_mount`) alongside this module, or KernelSU will not mount `/product` and the fix will not take effect.
-> - **APatch:** Newer metamodule-based APatch versions also require a mount **metamodule** (`meta-overlayfs` / Hybrid Mount); older APatch builds with built-in mounting only need this module.
+> - **KernelSU (Recommended: Hybrid Mount):** You **must** have a mount **metamodule** installed alongside this module, or KernelSU will not mount `/product` and the fix will not take effect. **Hybrid Mount** is recommended—starting with **`v1.0.4`**, flashing this module **automatically configures Hybrid Mount to `VFS` mode** for `yunluo_brightness_fix` when supported by your kernel (required to prevent Play Store / GMS / WebView crashes if you also use **YukiZygisk**).
+> - **APatch:** Newer metamodule-based APatch versions also require a mount **metamodule** (**Hybrid Mount** recommended); older APatch builds with built-in mounting only need this module.
 > - **Magisk:** Flash **only this module** (no metamodule or Zygisk needed — Magisk Magic Mount handles `/product`).
 > - **ROM Target:** Built for **Android 17 (`SDK 37`)** HyperOS ports with `max_brightness = 2047` and `display_id_4627039422300187648.xml`.
 
@@ -69,7 +69,7 @@ The module overlays three files under `/product` at boot via KernelSU/Magisk:
 | **Display Panel** | `dsi_l83_44_02_0b_cphy_vdo` (`max_brightness = 2047`) |
 | **ROM** | `yili` HyperOS 4 port — Android 17 (`OS4.0.0.6.XAKCNXM`) |
 | **Vendor** | `Redmi/yunluo/yunluo:12/SP1A.210812.016/V816.0.8.0.ULYCNXM:user/release-keys` |
-| **Root & Mounting** | KernelSU (`ksud`) + Hybrid Mount (`v6.2.6`) |
+| **Root & Mounting** | KernelSU (`ksud`) + Hybrid Mount (`v6.2.6`, VFS mode) |
 
 Post-reboot runtime values verified on device (with `v1.0.1`; `v1.0.2` lowers minimum/dim from `28` / `~7.87 nits` to `10` / `~2.59 nits` and is `idmap2`-verified):
 
@@ -82,7 +82,8 @@ Post-reboot runtime values verified on device (with `v1.0.1`; `v1.0.2` lowers mi
 
 ## Requirements & Compatibility Notes
 
-- **KernelSU** (verified) or **APatch**: uses the standard `system/product/...` module structure; requires a mount **metamodule** (such as **Hybrid Mount** or `meta-overlayfs`) active so `system/product/...` mounts onto `/product`.
+- **KernelSU** (verified) or **APatch**: uses the standard `system/product/...` module structure; requires a mount **metamodule** (recommended: **Hybrid Mount**) active so `system/product/...` mounts onto `/product`.
+  - **If you use YukiZygisk (or any Zygisk/hiding setup that unmounts `/product/overlay` during Zygote fork):** Use **Hybrid Mount** in **VFS** mode instead of OverlayFS / Magic Mount. Otherwise, `zygote64` opens `/product/overlay/CcmMiuiFrameworkResOverlay.apk` at boot, `clean-mnt-ns` unmounts `/product/overlay` on fork before `FileDescriptorTable::ReopenOrDetach()`, and Play Store / GMS / `webview_zygote` abort with `Failed open(/product/overlay/CcmMiuiFrameworkResOverlay.apk, 0): No such file or directory`. Starting in **`v1.0.4`**, `customize.sh` configures Hybrid Mount **VFS** automatically at flash time when supported by your kernel.
 - **Magisk**: structurally compatible via Magisk's built-in **Magic Mount** (no metamodule needed).
 - **Verify before flashing on other ROMs/builds:**
   - Android version must be **Android 17 (`SDK 37`)** (both overlays use `minSdkVersion="37"`).
@@ -95,10 +96,11 @@ Post-reboot runtime values verified on device (with `v1.0.1`; `v1.0.2` lowers mi
 ## Installation
 
 > [!IMPORTANT]
-> If you use **KernelSU** (or newer **APatch**), make sure a mount **metamodule** (e.g., **Hybrid Mount**, `meta-overlayfs`, or `meta-magic_mount`) is installed and enabled **first** — otherwise `/product` will not be mounted. **Magisk** users do not need a metamodule, and **nobody** needs Zygisk or LSPosed.
+> If you use **KernelSU** (or newer **APatch**), install **Hybrid Mount** (recommended) or another mount **metamodule** **first** — otherwise `/product` will not be mounted. With **Hybrid Mount** on a VFS-capable kernel, `v1.0.4+` configures **VFS mode** automatically during flash (no manual WebUI steps needed). **Magisk** users do not need a metamodule, and **nobody** needs Zygisk or LSPosed.
 
 1. Download the latest `yunluo_brightness_fix-v*.zip` from the [Releases](https://github.com/ayankarmakar913/yunluo-hyperos4-brightness-fix/releases) page.
 2. Open **KernelSU Manager** / **APatch** / **Magisk** → **Modules** → **Install** and select the downloaded zip.
+   - *(If you flashed an older release or installed Hybrid Mount afterwards while using YukiZygisk, open **Hybrid Mount WebUI → Config → Path Rules** and set `yunluo_brightness_fix` to **VFS**, then reboot.)*
 3. Verify the installation completed without errors, then **reboot** your tablet.
 4. *(Optional)* Verify active overlays and hardware sync over ADB/root shell:
 
